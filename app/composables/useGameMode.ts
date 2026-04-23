@@ -2,7 +2,7 @@
 import { ref, onUnmounted } from 'vue';
 import { GameStateManager, createInitialState } from '~/services/gameState';
 import { gameSyncService, type GameState } from '~/services/gameSync';
-import type { Question, Team } from '~/types';
+import type { OperatorAction, Question, Team } from '~/types';
 
 
 export type GameMode = 'selector' | 'projector' | 'operator';
@@ -30,40 +30,64 @@ export function useGameMode() {
     // Broadcast jika mode operator
     if (mode.value === 'operator') {
       console.log('📡 Broadcasting from Operator:', syncedState);
-      gameSyncService.broadcast(syncedState);
+      gameSyncService.broadcastState(syncedState);
     }
   });
 
   // Subscribe ke gameSync (untuk Projector)
-  let unsubscribeSync: (() => void) | undefined;
+  let unsubscribeStateSync: (() => void) | undefined;
+  let unsubscribeActionSync: (() => void) | undefined;
 
-  const setupProjectorSync = () => {
-    unsubscribeSync = gameSyncService.subscribe((syncedState) => {
-      console.log('📥 Projector received:', syncedState);
+  const setupProjectorStateSync = () => {
+    unsubscribeStateSync = gameSyncService.subscribeState((syncedState) => {
+      console.log('📥 Projector received (state):', syncedState);
       gameState.value = syncedState;
     });
   };
 
-  const cleanupProjectorSync = () => {
-    if (unsubscribeSync) {
-      unsubscribeSync();
-      unsubscribeSync = undefined;
+  const setupProjectorActionSync = () => {
+    unsubscribeActionSync = gameSyncService.subscribeAction((action) => {
+      console.log('📥 Projector received (action):', action);
+    })
+  }
+
+  const cleanupProjectorStateSync = () => {
+    if (unsubscribeStateSync) {
+      unsubscribeStateSync();
+      unsubscribeStateSync = undefined;
     }
   };
+
+  const cleanupProjectorActionSync = () => {
+    if (unsubscribeActionSync) {
+      unsubscribeActionSync();
+      unsubscribeActionSync = undefined;
+    }
+  }
 
   // Watch mode changes
   const stopWatch = watch(mode, (newMode) => {
     if (newMode === 'projector') {
-      setupProjectorSync();
+      setupProjectorStateSync();
+      setupProjectorActionSync();
     } else {
-      cleanupProjectorSync();
+      cleanupProjectorStateSync();
+      cleanupProjectorActionSync();
     }
   }, { immediate: true }); // immediate: true agar langsung cek saat pertama load
+
+  // ─────────────────────────────────────────────
+  // ✅ NEW: Send Action from Operator
+  // ─────────────────────────────────────────────
+  const sendOperatorAction = (action: OperatorAction) => {
+    console.log('🎬 Sending action:', action);
+    gameSyncService.broadcastAction(action);
+  };
 
   // Cleanup semua subscription
   onUnmounted(() => {
     unsubscribeManager();
-    cleanupProjectorSync();
+    cleanupProjectorStateSync();
     stopWatch();
   });
 
@@ -74,6 +98,7 @@ export function useGameMode() {
       currentQuestionId: currentQ?.id ?? null,
       currentQuestionIndex: internal.currentQuestionIndex,
       currentQuestionType: internal.currentQuestionType,
+      questionOwner: internal.questionOwner,
       questions: gameManager!.getQuestions().map(q => ({
         id: q.id,
         question: q.question,
@@ -139,7 +164,12 @@ export function useGameMode() {
 
     // Helpers
     getCurrentQuestion: () => gameManager!.getCurrentQuestion(),
+    getCurrentAnswers: () => gameManager!.getCurrentAnswers(),
     getQuestions: () => gameManager!.getQuestions(),
-    loadQuestionJson: (questions: Question[]) => gameManager?.loadQuestionJson(questions)
+    loadQuestionJson: (questions: Question[]) => gameManager?.loadQuestionJson(questions),
+
+    toggleDebug: () => gameManager!.toggleDebug(),
+
+    sendOperatorAction,
   };
 }

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
 import { gameSyncService, type GameState } from '~/services/gameSync';
-import type { GameType } from '~/types';
+import type { GameType, OperatorAction } from '~/types';
 
 // ─────────────────────────────────────────────
 // 1. STATE & REFS
@@ -18,7 +18,8 @@ const isSwitchControl_MG = ref(false);
 // Timer References (untuk cleanup)
 let strikeResetTimer: ReturnType<typeof setTimeout> | null = null;
 let flashTimeout: ReturnType<typeof setTimeout> | null = null;
-let unsubscribe: (() => void) | undefined;
+let unsubscribeState: (() => void) | undefined;
+let unsubscribeAction: (() => void) | undefined;
 let confettiInterval: ReturnType<typeof setInterval> | null = null;
 
 // ─────────────────────────────────────────────
@@ -61,6 +62,28 @@ const resetIndicators = () => {
   flashCorrect.value = false;
 };
 
+const handleOperatorAction = (action: OperatorAction) => {
+  switch (action.type){
+    case 'PLAY_AUDIO_BUZZER':
+      playMusic('buzzer.wav')
+      break;
+    case 'PLAY_AUDIO_REVEAL':
+      playMusic('good-answer.mp3')
+      break;
+    case 'PLAY_AUDIO_REVEAL2':
+      playMusic('fm-answer-reveal.mp3')
+      break;
+    case 'PLAY_AUDIO_CORRECT':
+      playMusic('good-answer.mp3')
+      break;
+    case 'PLAY_AUDIO_INCORRECT':
+      playMusic('wrong.mp3')
+      break;
+    default:
+      console.warn('Unknown action type:', action.type);
+  }
+}
+
 // ─────────────────────────────────────────────
 // 3. WATCHER LOGIC (Core Game Logic)
 // ─────────────────────────────────────────────
@@ -68,7 +91,7 @@ watch(projectorState, (newVal, oldVal) => {
   if (!newVal || !oldVal) return;
 
   // ── A. CORRECT ANSWER / POINTS AWARDED ──
-  if (newVal.giftedPoints !== null && newVal.buzzerLocked) {
+  if (oldVal.giftedPoints === null && newVal.giftedPoints !== null && newVal.buzzerLocked) {
     playCorrect();
   }
 
@@ -85,7 +108,7 @@ watch(projectorState, (newVal, oldVal) => {
   if (oldVal.phase !== 'winner' && newVal.phase === 'winner') {
     console.log('🏆 Game Over - Winner Phase');
     // Trigger confetti animation
-    startConfetti();
+    // startConfetti();
     // Optional: play victory sound
     // new Audio('/sounds/victory.mp3').play();
   }
@@ -141,8 +164,8 @@ watch(projectorState, (newVal, oldVal) => {
 onMounted(() => {
   projectorState.value = gameSyncService.getCurrentState();
 
-  unsubscribe = gameSyncService.subscribe((state: GameState) => {
-    console.log('📺 Projector update:', {
+  unsubscribeState = gameSyncService.subscribeState((state: GameState) => {
+    console.log('📺 Projector state update:', {
       teamAName: state.teamAName,
       activeTeam: state.activeTeam,
       strikes: `A:${state.teamAStrikes} B:${state.teamBStrikes}`,
@@ -150,10 +173,16 @@ onMounted(() => {
     });
     projectorState.value = state;
   });
+
+  unsubscribeAction = gameSyncService.subscribeAction((action: OperatorAction) => {
+    console.log('📺 Projector action update:', action);
+    handleOperatorAction(action)
+  })
 });
 
 onUnmounted(() => {
-  if (unsubscribe) unsubscribe();
+  if (unsubscribeState) unsubscribeState();
+  if (unsubscribeAction) unsubscribeAction();
   if (strikeResetTimer) clearTimeout(strikeResetTimer);
   if (flashTimeout) clearTimeout(flashTimeout);
   if (confettiInterval) clearInterval(confettiInterval);
@@ -211,6 +240,12 @@ const currentQuestion = computed(() => {
   if (!projectorState.value?.currentQuestionId) return null;
   return projectorState.value.questions?.find(q => q.id === projectorState.value!.currentQuestionId);
 });
+
+const playMusic = (track: string, volume: number = 1) => {
+  const audio = new Audio(`/${track}`);
+  audio.volume = volume;
+  audio.play().catch(err => console.error('Play failed:', err));
+};
 </script>
 
 <template>
@@ -668,12 +703,27 @@ const currentQuestion = computed(() => {
         <div name="team1" class="flex flex-col items-center w-[12cqw] transition-transform duration-300"
           :class="projectorState.activeTeam === 'A' ? 'scale-105 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]' : projectorState.teamAStrikes > 0 ? 'opacity-50 grayscale' : ''">
           <div class="flex items-center justify-center gap-[0.5cqw] w-full mb-[0.2cqw]">
-            <div v-for="n in 3" :key="`strike-a-${n}`"
-              class="w-[2cqw] h-[2cqw] flex items-center justify-center rounded-sm transition-all duration-300"
-              :class="projectorState.teamAStrikes >= n ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.8)] border-[0.1cqw] border-red-300' : 'bg-transparent border-[0.1cqw] border-white/20'">
-              <span v-if="projectorState.teamAStrikes >= n"
-                class="font-bebas text-white text-[1.5cqw] leading-none pt-[0.2cqw] [text-shadow:1px_1px_2px_#000]">X</span>
-            </div>
+            <!-- ✅ FIX: Steal mode - Tim A active, Tim B sudah out (3 strikes) -->
+            <!-- Tim A hanya punya 1 kesempatan di steal mode → max 1 indicator -->
+            <template v-if="projectorState.questionOwner === 'B' && projectorState.teamBStrikes >= 3">
+              <div v-for="n in 1" :key="`strike-a-steal-${n}`"
+                class="w-[2cqw] h-[2cqw] flex items-center justify-center rounded-sm transition-all duration-300"
+                :class="projectorState.teamAStrikes >= n ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.8)] border-[0.1cqw] border-red-300' : 'bg-transparent border-[0.1cqw] border-white/20'">
+                <span v-if="projectorState.teamAStrikes >= n"
+                  class="font-bebas text-white text-[1.5cqw] leading-none pt-[0.2cqw] [text-shadow:1px_1px_2px_#000]">X</span>
+              </div>
+            </template>
+
+            <!-- Normal play atau inactive: tampilkan 3 indicators -->
+            <template v-else>
+              <div v-for="n in 3" :key="`strike-a-${n}`"
+                class="w-[2cqw] h-[2cqw] flex items-center justify-center rounded-sm transition-all duration-300"
+                :class="projectorState.teamAStrikes >= n ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.8)] border-[0.1cqw] border-red-300' : 'bg-transparent border-[0.1cqw] border-white/20'">
+                <span v-if="projectorState.teamAStrikes >= n"
+                  class="font-bebas text-white text-[1.5cqw] leading-none pt-[0.2cqw] [text-shadow:1px_1px_2px_#000]">X</span>
+              </div>
+            </template>
+
           </div>
           <div
             class="w-full text-center py-[0.1cqw] border-t-[0.3cqw] border-x-[0.3cqw] rounded-t-lg transition-colors duration-300"
@@ -697,12 +747,27 @@ const currentQuestion = computed(() => {
         <div name="team2" class="flex flex-col items-center w-[12cqw] transition-transform duration-300"
           :class="projectorState.activeTeam === 'B' ? 'scale-105 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)]' : projectorState.teamBStrikes > 0 ? 'opacity-50 grayscale' : ''">
           <div class="flex items-center justify-center gap-[0.5cqw] w-full mb-[0.2cqw]">
-            <div v-for="n in 3" :key="`strike-b-${n}`"
-              class="w-[2cqw] h-[2cqw] flex items-center justify-center rounded-sm transition-all duration-300"
-              :class="projectorState.teamBStrikes >= n ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.8)] border-[0.1cqw] border-red-300' : 'bg-transparent border-[0.1cqw] border-white/20'">
-              <span v-if="projectorState.teamBStrikes >= n"
-                class="font-bebas text-white text-[1.5cqw] leading-none pt-[0.2cqw] [text-shadow:1px_1px_2px_#000]">X</span>
-            </div>
+            <!-- ✅ FIX: Steal mode - Tim B active, Tim A sudah out (3 strikes) -->
+            <!-- Tim B hanya punya 1 kesempatan di steal mode → max 1 indicator -->
+            <template v-if="projectorState.questionOwner === 'A' && projectorState.teamAStrikes >= 3">
+              <div v-for="n in 1" :key="`strike-b-steal-${n}`"
+                class="w-[2cqw] h-[2cqw] flex items-center justify-center rounded-sm transition-all duration-300"
+                :class="projectorState.teamBStrikes >= n ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.8)] border-[0.1cqw] border-red-300' : 'bg-transparent border-[0.1cqw] border-white/20'">
+                <span v-if="projectorState.teamBStrikes >= n"
+                  class="font-bebas text-white text-[1.5cqw] leading-none pt-[0.2cqw] [text-shadow:1px_1px_2px_#000]">X</span>
+              </div>
+            </template>
+
+            <!-- Normal play atau inactive: tampilkan 3 indicators -->
+            <template v-else>
+              <div v-for="n in 3" :key="`strike-b-${n}`"
+                class="w-[2cqw] h-[2cqw] flex items-center justify-center rounded-sm transition-all duration-300"
+                :class="projectorState.teamBStrikes >= n ? 'bg-red-600 shadow-[0_0_10px_rgba(220,38,38,0.8)] border-[0.1cqw] border-red-300' : 'bg-transparent border-[0.1cqw] border-white/20'">
+                <span v-if="projectorState.teamBStrikes >= n"
+                  class="font-bebas text-white text-[1.5cqw] leading-none pt-[0.2cqw] [text-shadow:1px_1px_2px_#000]">X</span>
+              </div>
+            </template>
+
           </div>
           <div
             class="w-full text-center py-[0.1cqw] border-t-[0.3cqw] border-x-[0.3cqw] rounded-t-lg transition-colors duration-300"

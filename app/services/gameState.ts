@@ -6,6 +6,7 @@ export const createInitialState = (): GameState => ({
   currentQuestionId: null,
   currentQuestionIndex: -1,
   currentQuestionType: null,
+  questionOwner: null,
   activeTeam: null,
   playingTeam: null,
 
@@ -25,7 +26,7 @@ export const createInitialState = (): GameState => ({
 
   muteStrike: false,
 
-  debug: false
+  debug: true
 })
 
 export class GameStateManager {
@@ -65,7 +66,7 @@ export class GameStateManager {
     this.questions = QUESTIONS;
   }
 
-  loadQuestionJson(questions: Question[]){
+  loadQuestionJson(questions: Question[]) {
     this.questions = questions;
     this.notify();
   }
@@ -138,7 +139,8 @@ export class GameStateManager {
       buzzerPressed: team,
       buzzerLocked: true,
       activeTeam: team,
-      playingTeam: team
+      playingTeam: team,
+      questionOwner: team
     }
 
     this.notify();
@@ -152,8 +154,6 @@ export class GameStateManager {
       activeTeam: null,
       playingTeam: null
     }
-
-    console.log("TRIGGERED");
 
     this.notify();
   }
@@ -243,21 +243,40 @@ export class GameStateManager {
     }
 
     // ─────────────────────────────────────────────
-    // Logic: MAIN GAME MODE (NEW LOGIC)
+    // Logic: MAIN GAME MODE (FIXED)
     // ─────────────────────────────────────────────
     else {
       if (team === 'A' && this.state.teamAStrikes < 3) {
         const newStrikes = this.state.teamAStrikes + 1;
+        const opponent: Team = 'B';
+        const opponentStrikes = this.state.teamBStrikes;
 
-        // ✅ Cek: Apakah strike ini membuat tim A mencapai 3 strike?
         if (newStrikes === 3) {
-          const newControl = determineControl('A'); // Cek kondisi lawan
+          // ✅ FIX: Logic kontrol setelah strike 3x
+          let newControl: Team | null;
+
+          if (opponentStrikes === 0) {
+            // Normal steal attempt: pindah ke lawan
+            newControl = opponent;
+          } else {
+            // ✅ Steal mode, lawan juga sudah strike: kembali ke question owner
+            newControl = this.state.questionOwner;
+          }
+
           this.state = {
             ...this.state,
             teamAStrikes: newStrikes,
             buzzerPressed: newControl,
             activeTeam: newControl,
             playingTeam: newControl
+          };
+        } else if (opponentStrikes === 3 && newStrikes === 1) {
+          this.state = {
+            ...this.state,
+            teamAStrikes: newStrikes,
+            buzzerPressed: this.state.questionOwner,
+            activeTeam: this.state.questionOwner,
+            playingTeam: this.state.questionOwner
           };
         } else {
           // Strike < 3: Hanya tambah angka, kontrol tidak berubah
@@ -267,16 +286,35 @@ export class GameStateManager {
 
       if (team === 'B' && this.state.teamBStrikes < 3) {
         const newStrikes = this.state.teamBStrikes + 1;
+        const opponent: Team = 'A';
+        const opponentStrikes = this.state.teamAStrikes;
 
-        // ✅ Cek: Apakah strike ini membuat tim B mencapai 3 strike?
         if (newStrikes === 3) {
-          const newControl = determineControl('B'); // Cek kondisi lawan
+          // ✅ FIX: Logic kontrol setelah strike 3x
+          let newControl: Team | null;
+
+          if (opponentStrikes === 0) {
+            // Normal steal attempt: pindah ke lawan
+            newControl = opponent;
+          } else {
+            // ✅ Steal mode, lawan juga sudah strike: kembali ke question owner
+            newControl = this.state.questionOwner;
+          }
+
           this.state = {
             ...this.state,
             teamBStrikes: newStrikes,
             buzzerPressed: newControl,
             activeTeam: newControl,
             playingTeam: newControl
+          };
+        } else if (opponentStrikes === 3 && newStrikes === 1) {
+          this.state = {
+            ...this.state,
+            teamBStrikes: newStrikes,
+            buzzerPressed: this.state.questionOwner,
+            activeTeam: this.state.questionOwner,
+            playingTeam: this.state.questionOwner
           };
         } else {
           // Strike < 3: Hanya tambah angka, kontrol tidak berubah
@@ -460,7 +498,7 @@ export class GameStateManager {
     this.notify();
   }
 
-  winnerScreen(){
+  winnerScreen() {
     this.state = {
       ...this.state,
       phase: 'winner'
@@ -481,6 +519,15 @@ export class GameStateManager {
   resetGame() {
     this.questions = [];
     this.state = createInitialState();
+
+    this.notify();
+  }
+
+  toggleDebug() {
+    this.state = {
+      ...this.state,
+      debug: !this.state.debug
+    }
 
     this.notify();
   }

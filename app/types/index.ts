@@ -31,6 +31,7 @@ export interface GameState {
 	currentQuestionId: string | null;
 	currentQuestionIndex: number;
   currentQuestionType: GameType;
+  questionOwner: Team | null;
 
 	activeTeam: Team | null;
 	playingTeam: Team | null;
@@ -80,6 +81,11 @@ export interface OperatorAction {
   | 'STEAL_FAIL'
   | 'UPDATE_TEAM_NAME'
   | 'TOGGLE_QUESTION_VISIBILITY'
-  | 'RESET_GAME';
+  | 'RESET_GAME'
+  | 'PLAY_AUDIO_BUZZER'
+  | 'PLAY_AUDIO_REVEAL'
+  | 'PLAY_AUDIO_REVEAL2'
+  | 'PLAY_AUDIO_CORRECT'
+  | 'PLAY_AUDIO_INCORRECT';
   payload?: any;
 }
