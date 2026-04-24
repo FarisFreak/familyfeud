@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useFileDialog } from '@vueuse/core';
 import { websocketService, type BuzzerMessage } from '~/services/websocket';
-import { useGameMode } from '~/composables/useGameMode';
+// import { useGameMode } from '~/composables/useGameMode';
 import type { Answer, Question, Team, OperatorAction, GameState } from '~/types';
 
 // ─────────────────────────────────────────────
@@ -10,6 +10,7 @@ import type { Answer, Question, Team, OperatorAction, GameState } from '~/types'
 // ─────────────────────────────────────────────
 const {
   gameState,
+  setMode,
   resetBuzzer,
   updateTeamName,
   updateTeamScore,
@@ -34,7 +35,9 @@ const {
   loadQuestionJson,
   toggleDebug,
   sendOperatorAction,
-} = useGameMode();
+} = useGameSync();
+
+setMode('operator')
 
 // ─────────────────────────────────────────────
 // WEBSOCKET STATE & MANAGEMENT

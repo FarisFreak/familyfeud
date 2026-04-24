@@ -26,7 +26,7 @@ export const createInitialState = (): GameState => ({
 
   muteStrike: false,
 
-  debug: true
+  debug: false
 })
 
 export class GameStateManager {

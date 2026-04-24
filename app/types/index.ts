@@ -8,6 +8,8 @@ export type GamePhase =
   | 'playing'
   | 'winner'
 
+export type GameMode = 'selector' | 'projector' | 'operator'
+
 export type Team = 'A' | 'B'
 
 export interface Answer {

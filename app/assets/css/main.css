@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "./projector-animations.css";
 
 @theme static {
   --font-sans: 'Public Sans', sans-serif;
+  --font-bebas: "Bebas Neue", sans-serif;
+  --font-oswald: "Oswald", sans-serif;
 
   --color-green-50: #EFFDF5;
   --color-green-100: #D9FBE8;
@@ -15,4 +18,13 @@
   --color-green-800: #016538;
   --color-green-900: #0A5331;
   --color-green-950: #052E16;
+}
+
+.font-bebas {
+  font-family: var(--font-bebas);
+  letter-spacing: 0.05em;
+}
+
+.font-oswald {
+  font-family: var(--font-oswald);
 }

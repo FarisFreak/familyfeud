@@ -4,7 +4,8 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@nuxt/ui',
     '@nuxtjs/color-mode',
-    '@vueuse/nuxt'
+    '@vueuse/nuxt',
+    '@nuxt/fonts'
   ],
 
   devtools: {
@@ -12,6 +13,31 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+
+  fonts: {
+    defaults: {
+      weights: [400, 500, 700],
+      subsets: ['latin'],
+      preload: true,
+    },
+    families: [
+      {
+        name: 'Bebas Neue',
+        provider: 'google',
+        weights: [400, 700],
+        styles: ['normal'],
+        subsets: ['latin'],
+        // fallback: ['sans-serif'],
+      },
+      {
+        name: 'Oswald',
+        provider: 'google',
+        weights: [400, 500, 700],
+        styles: ['normal'],
+        subsets: ['latin'],
+      },
+    ],
+  },
 
   colorMode: {
     preference: 'light',
