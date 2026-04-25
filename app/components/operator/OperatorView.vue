@@ -96,6 +96,7 @@ onMounted(() => {
             @home-screen="gameActions.homeScreen"
             @winner-screen="gameActions.winnerScreen"
             @manual-sync="gameActions.manualSync"
+            @reset-game="gameActions.resetGame"
           />
 
           <!-- Team B -->

@@ -538,6 +538,8 @@ export class GameStateManager {
     this.questions = [];
     this.state = createInitialState();
 
+    this.loadQuestion();
+
     this.notify();
   }
 

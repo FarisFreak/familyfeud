@@ -13,6 +13,7 @@ const props = defineProps<{
   onHomeScreen: () => void
   onWinnerScreen: () => void
   onManualSync: () => void
+  onResetGame: () => void
 }>()
 
 const questionOptions = computed(() =>
@@ -81,6 +82,10 @@ const canPlay = computed(() =>
       <div class="col-span-4 w-full flex flex-col gap-2">
         <UButton @click="onHomeScreen" size="xs" color="info" class="w-full justify-center" label="Home Screen" />
         <UButton @click="onWinnerScreen" size="xs" color="info" class="w-full justify-center" label="Winner Screen" />
+        <div class="flex gap-2">
+          <UButton color="error" class="flex-1 justify-center" label="Reset Round"/>
+          <UButton @click="onResetGame" color="error" class="flex-1 justify-center" label="Reset Game"/>
+        </div>
       </div>
       <UButton
         @click="onManualSync"
