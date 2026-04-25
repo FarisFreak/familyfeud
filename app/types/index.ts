@@ -90,4 +90,6 @@ export interface OperatorAction {
   | 'PLAY_AUDIO_CORRECT'
   | 'PLAY_AUDIO_INCORRECT';
   payload?: any;
+  audioOp?: 'PLAY' | 'STOP'
+  audioFadeOut?: boolean;
 }

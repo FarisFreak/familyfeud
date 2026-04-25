@@ -1,7 +1,7 @@
 import type { Team, OperatorAction } from '~/types'
 import type { BuzzerMessage } from '~/services/websocket'
 import type { UseGameSyncReturn } from './useGameSync'
-import { AUDIO_ACTIONS, WS_MESSAGES } from '~/config/operator'
+import { AUDIO_ACTIONS, WS_MESSAGES, type AudioAction } from '~/config/operator'
 
 export interface UseOperatorActionsOptions {
   gameSync: UseGameSyncReturn
@@ -18,6 +18,8 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
     actionFn: () => void,
     options?: {
       audio?: OperatorAction['type']
+      audioOp?: OperatorAction['audioOp']
+      audioFadeOut?: OperatorAction['audioFadeOut']
       wsMessage?: BuzzerMessage
       condition?: () => boolean
     }
@@ -27,7 +29,7 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
 
     // 2. Trigger audio feedback
     if (options?.audio) {
-      sendOperatorAction({ type: options.audio })
+      sendOperatorAction({ type: options.audio, audioOp: options.audioOp ?? undefined })
     }
 
     // 3. Send WebSocket message if connected AND condition met

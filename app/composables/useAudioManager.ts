@@ -35,9 +35,20 @@ export function useAudioManager(basePath = AUDIO.BASE_PATH) {
     }
   }
 
-  const stop = (track: TrackKey | string) => {
+  const stop = (track: TrackKey | string, softStop: boolean = false) => {
     const audio = audioCache.get(getTrackPath(track))
     if (audio) {
+      const step = 0.05;
+      if (softStop) {
+        const fadeEffect = setInterval(() => {
+          if (audio.volume > step) {
+            audio.volume -= step;
+          } else {
+            audio.volume = 0;
+            clearInterval(fadeEffect);
+          }
+        }, 10);
+      }
       audio.pause()
       audio.currentTime = 0
     }
