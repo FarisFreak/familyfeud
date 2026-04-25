@@ -88,7 +88,9 @@ export interface OperatorAction {
   | 'PLAY_AUDIO_REVEAL'
   | 'PLAY_AUDIO_REVEAL2'
   | 'PLAY_AUDIO_CORRECT'
-  | 'PLAY_AUDIO_INCORRECT';
+  | 'PLAY_AUDIO_INCORRECT'
+  | 'PLAY_TITLE'
+  | 'PLAY_GUEST';
   payload?: any;
   audioOp?: 'PLAY' | 'STOP'
   audioFadeOut?: boolean;

@@ -15,6 +15,8 @@ export const AUDIO = {
     INCORRECT: 'wrong.mp3',
     REVEAL: 'fm-answer-reveal.mp3',
     VICTORY: 'victory.mp3',
+    TITLE: 'title.mp3',
+    GUEST: 'entrance.mp3',
   } as const,
   DEFAULT_VOLUME: 1,
 } as const

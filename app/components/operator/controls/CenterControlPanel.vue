@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { GameState, Question } from '~/types'
+import type { AudioAction } from '~/config/operator';
+import type { GameState, OperatorAction, Question } from '~/types'
 
 const props = defineProps<{
   gameState: GameState
@@ -14,6 +15,7 @@ const props = defineProps<{
   onWinnerScreen: () => void
   onManualSync: () => void
   onResetGame: () => void
+  onOperateAudio: (audio: AudioAction, audioOp?: OperatorAction['audioOp'], audioFadeOut?: OperatorAction['audioFadeOut']) => void
 }>()
 
 const questionOptions = computed(() =>
@@ -32,6 +34,29 @@ const canNext = computed(() =>
 const canPlay = computed(() =>
   props.gameState.phase !== 'playing' && props.gameState.currentQuestionId
 )
+
+const titleAudioState = ref<boolean>(false);
+const guestAudioState = ref<boolean>(false);
+
+const playTitleAudio = () => {
+  props.onOperateAudio('PLAY_TITLE', 'PLAY')
+  titleAudioState.value = true;
+}
+
+const stopTitleAudio = () => {
+  props.onOperateAudio('PLAY_TITLE', 'STOP', true)
+  titleAudioState.value = false;
+}
+
+const playGuestAudio = () => {
+  props.onOperateAudio('PLAY_GUEST', 'PLAY')
+  guestAudioState.value = true;
+}
+
+const stopGuestAudio = () => {
+  props.onOperateAudio('PLAY_GUEST', 'STOP', true)
+  guestAudioState.value = false;
+}
 </script>
 
 <template>
@@ -83,7 +108,7 @@ const canPlay = computed(() =>
         <UButton @click="onHomeScreen" size="xs" color="info" class="w-full justify-center" label="Home Screen" />
         <UButton @click="onWinnerScreen" size="xs" color="info" class="w-full justify-center" label="Winner Screen" />
         <div class="flex gap-2">
-          <UButton color="error" class="flex-1 justify-center" label="Reset Round"/>
+          <UButton color="error" class="flex-1 justify-center" label="Reset Round" disabled/>
           <UButton @click="onResetGame" color="error" class="flex-1 justify-center" label="Reset Game"/>
         </div>
       </div>
@@ -102,15 +127,15 @@ const canPlay = computed(() =>
         <div class="flex-1 flex flex-col gap-2">
           <span class="text-xs text-center text-gray-300">Title Music</span>
           <div class="flex gap-2">
-            <UButton icon="i-lucide-play" size="xs" class="flex-1 w-full justify-center" />
-            <UButton icon="i-lucide-pause" color="error" size="xs" class="flex-1 w-full justify-center" disabled />
+            <UButton @click="playTitleAudio" icon="i-lucide-play" size="xs" class="flex-1 w-full justify-center" :disabled="titleAudioState"/>
+            <UButton @click="stopTitleAudio" icon="i-lucide-square" color="error" size="xs" class="flex-1 w-full justify-center" :disabled="!titleAudioState" />
           </div>
         </div>
         <div class="flex-1 flex flex-col gap-2">
           <span class="text-xs text-center text-gray-300">Guest Music</span>
           <div class="flex gap-2">
-            <UButton icon="i-lucide-play" size="xs" class="flex-1 w-full justify-center" />
-            <UButton icon="i-lucide-pause" color="error" size="xs" class="flex-1 w-full justify-center" disabled />
+            <UButton @click="playGuestAudio" icon="i-lucide-play" size="xs" class="flex-1 w-full justify-center" :disabled="guestAudioState"/>
+            <UButton @click="stopGuestAudio" icon="i-lucide-square" color="error" size="xs" class="flex-1 w-full justify-center" :disabled="!guestAudioState" />
           </div>
         </div>
       </div>

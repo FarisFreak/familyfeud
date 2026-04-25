@@ -10,6 +10,7 @@ import { AUDIO, PHASE } from '~/config/projector'
 import PhaseIdle from './phases/PhaseIdle.vue'
 import PhaseWinner from './phases/PhaseWinner.vue'
 import PhasePlaying from './phases/PhasePlaying.vue'
+import type { OperatorAction } from '~/types'
 
 // ─────────────────────────────────────────────
 // INIT COMPOSABLES
@@ -21,25 +22,32 @@ const { gameState, setMode, onAction } = toRefs(gameSync) // ✅ Maintain reacti
 setMode.value('projector')
 
 const visual = useVisualFeedback()
-const { play: playAudio, preload } = useAudioManager()
+const { play: playAudio, stop: stopAudio, preload } = useAudioManager()
 const { isSwitchControl_MG, evaluateStrike, shouldResetIndicators } = useStrikeLogic()
 
 // Preload audio
-preload(['BUZZER', 'CORRECT', 'INCORRECT', 'REVEAL'])
+preload(['BUZZER', 'CORRECT', 'INCORRECT', 'REVEAL', 'TITLE', 'GUEST'])
 
 // ─────────────────────────────────────────────
 // AUDIO HANDLER
 // ─────────────────────────────────────────────
-const handleOperatorAction = (action: any) => {
+const handleOperatorAction = (action: OperatorAction) => {
   const audioMap: Record<string, string> = {
     'PLAY_AUDIO_BUZZER': AUDIO.TRACKS.BUZZER,
     'PLAY_AUDIO_REVEAL': AUDIO.TRACKS.REVEAL,
     'PLAY_AUDIO_REVEAL2': AUDIO.TRACKS.REVEAL,
     'PLAY_AUDIO_CORRECT': AUDIO.TRACKS.CORRECT,
     'PLAY_AUDIO_INCORRECT': AUDIO.TRACKS.INCORRECT,
+    'PLAY_TITLE': AUDIO.TRACKS.TITLE,
+    'PLAY_GUEST': AUDIO.TRACKS.GUEST,
   }
   const track = audioMap[action.type]
-  if (track) playAudio(track)
+  if (track) {
+    if (action.audioOp === 'STOP')
+      stopAudio(track, action.audioFadeOut);
+    else
+      playAudio(track)
+  }
 }
 
 // Subscribe actions via composable

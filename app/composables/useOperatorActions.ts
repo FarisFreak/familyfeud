@@ -26,7 +26,7 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
   ) => {
     // 1. Execute main action
     if (actionFn)
-    actionFn()
+      actionFn()
 
     // 2. Trigger audio feedback
     if (options?.audio) {
@@ -102,6 +102,13 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
       executeAction(
         () => actions.confirmAwardTopSurvey(team),
         { audio: AUDIO_ACTIONS.CORRECT }
+      )
+    },
+
+    onOperateAudio: (audio: AudioAction, audioOp?: OperatorAction['audioOp'], audioFadeOut?: OperatorAction['audioFadeOut']) => {
+      executeAction(
+        undefined,
+        { audio, audioOp, audioFadeOut }
       )
     },
 
