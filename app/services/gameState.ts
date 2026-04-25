@@ -80,6 +80,20 @@ export class GameStateManager {
     return this.questions.find(q => q.id === this.state.currentQuestionId)?.answers;
   }
 
+  resetAnswers() {
+    this.questions = this.questions.map(q => {
+      if (q.id === this.state.currentQuestionId) {
+        return {
+          ...q,
+          answers: q.answers.map(a =>
+            a.revealed ? { ...a, revealed: false } : a
+          )
+        };
+      }
+      return q;
+    });
+  }
+
   startGame() {
     this.loadQuestion();
 
@@ -401,6 +415,8 @@ export class GameStateManager {
   nextRound() {
     const nextIdx = this.state.currentQuestionIndex + 1;
 
+    this.resetAnswers();
+
     if (nextIdx >= this.questions.length) {
       this.state = {
         ...this.state,
@@ -437,6 +453,8 @@ export class GameStateManager {
 
   prevRound() {
     const prevIdx = this.state.currentQuestionIndex - 1;
+
+    this.resetAnswers();
 
     if (prevIdx < 0) return;
 

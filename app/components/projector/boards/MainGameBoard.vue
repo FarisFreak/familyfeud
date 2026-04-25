@@ -33,6 +33,7 @@ const answersGridClass = computed(() => {
       <!-- Answers Grid -->
       <div class="relative p-[0.8cqw] rounded-[2cqw] bg-linear-to-b from-yellow-300 via-yellow-500 to-yellow-600 shadow-[0_0_25px_rgba(0,0,0,0.8),inset_0_0_10px_rgba(255,255,255,0.5)] w-full">
         <div
+          :key="currentQuestion?.id"
           class="bg-blue-950 rounded-[1.2cqw] grid grid-rows-4 grid-flow-col auto-rows-fr gap-[0.6cqw] p-[0.6cqw] w-full border-[0.2cqw] border-blue-800 shadow-[inset_0_0_40px_rgba(0,0,0,0.5)]"
           :class="answersGridClass"
         >
