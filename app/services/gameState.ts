@@ -166,7 +166,8 @@ export class GameStateManager {
       buzzerLocked: false,
       buzzerPressed: null,
       activeTeam: null,
-      playingTeam: null
+      playingTeam: null,
+      questionOwner: null
     }
 
     this.notify();

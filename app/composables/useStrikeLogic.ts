@@ -65,6 +65,8 @@ export function useStrikeLogic() {
       questionOwner !== null &&
       questionOwner !== checkingTeam
 
+    if (!questionOwner) return 0;
+
     return isStealMode || isNotOwner ? VISUAL.STEAL_MODE_STRIKES : VISUAL.MAX_STRIKES
   }
 
