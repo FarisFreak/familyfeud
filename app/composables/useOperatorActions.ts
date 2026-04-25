@@ -25,6 +25,7 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
     }
   ) => {
     // 1. Execute main action
+    if (actionFn)
     actionFn()
 
     // 2. Trigger audio feedback
