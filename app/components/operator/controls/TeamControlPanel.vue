@@ -12,12 +12,18 @@ const props = defineProps<{
   questionType: 'main_game' | 'top_survey'
   giftedPoints: string | null
   maxStrikes?: number
+  opponentStrikes: number
+  questionOwner: Team | null | undefined
+  bankPoints: number
   actions: ReturnType<typeof useOperatorActions>
   onUpdateName: (val: string) => void
   onUpdateScore: (val: number) => void
 }>()
 
-const isEliminated = computed(() => props.strikes >= (props.maxStrikes ?? 3))
+const isEliminated = computed(() =>
+  props.strikes >= 3 && props.opponentStrikes === 0 && !props.giftedPoints
+)
+
 const canGetStrike = computed(() =>
   props.giftedPoints === null &&
   !isEliminated.value &&
@@ -28,6 +34,7 @@ const canAward = computed(() =>
   props.giftedPoints === null &&
   props.isPlaying &&
   props.isActive &&
+  props.bankPoints > 0 &&
   !isEliminated.value
 )
 
