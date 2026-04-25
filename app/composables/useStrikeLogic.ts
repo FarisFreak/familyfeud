@@ -56,20 +56,16 @@ export function useStrikeLogic() {
     teamBStrikes: number,
     checkingTeam: 'A' | 'B'
   ): number => {
-    // Helper lokal untuk akses strikes
-    const getTeamStrikes = (team: 'A' | 'B'): number =>
-      team === 'A' ? teamAStrikes : teamBStrikes
-
-    // ✅ LOGIKA STEAL MODE (UPDATED):
-    // Tim yang sedang aktif (checkingTeam) sedang mencoba mencuri poin,
-    // karena mereka BUKAN pemilik pertanyaan asli (questionOwner).
-    // Cukup cek: aktif + bukan owner = steal mode (1 indicator)
     const isStealMode =
-      activeTeam === checkingTeam &&        // Tim ini sedang aktif
-      questionOwner !== null &&             // Ada pemilik pertanyaan
-      questionOwner !== checkingTeam        // Pemiliknya adalah tim LAWAN
+      activeTeam === checkingTeam &&
+      questionOwner !== null &&
+      questionOwner !== checkingTeam
 
-    return isStealMode ? VISUAL.STEAL_MODE_STRIKES : VISUAL.MAX_STRIKES
+    const isNotOwner =
+      questionOwner !== null &&
+      questionOwner !== checkingTeam
+
+    return isStealMode || isNotOwner ? VISUAL.STEAL_MODE_STRIKES : VISUAL.MAX_STRIKES
   }
 
   return {
