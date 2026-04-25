@@ -569,8 +569,8 @@ const generatePdf = async () => {
 
       <!-- Action Buttons -->
       <div class="flex gap-4 mb-6">
-        <UButton color="info" @click="openCreateModal('top_survey')" icon="i-lucide-plus" class="flex-1">+ Top Survey</UButton>
-        <UButton color="success" @click="openCreateModal('main_game')" icon="i-lucide-plus" class="flex-1">+ Main Game</UButton>
+        <UButton color="info" @click="openCreateModal('top_survey')" icon="i-lucide-plus" class="flex-1">Top Survey</UButton>
+        <UButton color="success" @click="openCreateModal('main_game')" icon="i-lucide-plus" class="flex-1">Main Game</UButton>
       </div>
 
       <!-- Question List (Draggable) -->
