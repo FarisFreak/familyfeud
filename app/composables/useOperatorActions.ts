@@ -15,7 +15,7 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
   // Unified action handler - Simple & Type-Safe
   // ─────────────────────────────────────────────
   const executeAction = (
-    actionFn: () => void,
+    actionFn?: () => void,
     options?: {
       audio?: OperatorAction['type']
       audioOp?: OperatorAction['audioOp']
