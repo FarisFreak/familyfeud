@@ -24,7 +24,7 @@ class WebSocketService {
   private pingInterval: number | null = null;
   private latencyMs: number | null = null;
 
-  constructor(url: string = 'ws://192.168.1.201:8888') {
+  constructor(url: string = 'ws://192.168.4.1:81') {
     this.url = url;
   }
 
