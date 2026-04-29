@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import type { Team } from '~/types';
 import ConnectionBadge from '../ui/ConnectionBadge.vue';
 import PingIndicator from '../ui/PingIndicator.vue';
 
 const props = defineProps<{
   wsStatus: 'connected' | 'connecting' | 'disconnected'
   ping: number | null
+  activeTeam?: Team | null
   teamAName: string
   teamBName: string
   onReconnect: () => void
   onBuzz: (team: 'A' | 'B', force?: boolean) => void
   onResetBuzzer: () => void
   onToggleDebug: () => void
+  onSwitchBuzz: (team?: 'A' | 'B' | null) => void
 }>()
 </script>
 
@@ -23,6 +26,14 @@ const props = defineProps<{
       <PingIndicator :ping="ping" @click="onToggleDebug" class="cursor-pointer" />
     </div>
 
+    <UButton
+      @click="onSwitchBuzz(activeTeam!)"
+      size="lg"
+      color="info"
+      class="w-full justify-center"
+      label="Switch Buzzer"
+      :disabled="!activeTeam"
+    />
     <!-- Reset Buzzer -->
     <UButton
       @click="onResetBuzzer"

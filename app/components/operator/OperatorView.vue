@@ -152,12 +152,14 @@ onMounted(() => {
           <BuzzerPanel
             :ws-status="wsManager.status.value"
             :ping="wsManager.ping.value"
+            :active-team="gameState?.buzzerPressed!"
             :team-a-name="teamAName!"
             :team-b-name="teamBName!"
             @reconnect="wsManager.reconnect"
             @buzz="operatorActions.onBuzz"
             @reset-buzzer="operatorActions.onResetBuzzer"
             @toggle-debug="gameActions.toggleDebug"
+            @switch-buzz="operatorActions.onSwitchBuzz"
           />
         </div>
 
