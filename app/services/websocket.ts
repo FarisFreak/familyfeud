@@ -133,6 +133,13 @@ class WebSocketService {
     }
   }
 
+  reconnect() {
+    if (this.ws?.readyState === WebSocket.OPEN || this.ws?.readyState === WebSocket.CONNECTING) return;
+
+    this.reconnectAttempts = 0;
+    this.scheduleReconnect();
+  }
+
   disconnect() {
     this.isIntentionallyClosed = true;
     this.stopPingLoop();

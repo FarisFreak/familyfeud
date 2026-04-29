@@ -50,6 +50,8 @@ export function useWebSocketManager(options?: UseWebSocketManagerOptions) {
     }
   }
 
+  const reconnect = () => websocketService.reconnect();
+
   const disconnect = () => {
     subscriptions.forEach(unsub => unsub())
     subscriptions = []
@@ -75,6 +77,7 @@ export function useWebSocketManager(options?: UseWebSocketManagerOptions) {
     status,
     ping,
     lastMessage,
+    reconnect,
     connect,
     disconnect,
     send,
