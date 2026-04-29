@@ -49,6 +49,24 @@ const teamBName = createTeamBinding('teamBName', 'B', gameActions.updateTeamName
 const teamBScore = createTeamBinding('teamBScore', 'B', gameActions.updateTeamScore)
 
 // ─────────────────────────────────────────────
+// WRAPPER
+// ─────────────────────────────────────────────
+const nextRoundW = () => {
+  gameActions.nextRound()
+  operatorActions.onResetBuzzer()
+}
+
+const prevRoundW = () => {
+  gameActions.prevRound()
+  operatorActions.onResetBuzzer()
+}
+
+const selectRoundW = (questionId: string) => {
+  gameActions.selectRound(questionId)
+  operatorActions.onResetBuzzer()
+}
+
+// ─────────────────────────────────────────────
 // LIFECYCLE
 // ─────────────────────────────────────────────
 onMounted(() => {
@@ -89,9 +107,9 @@ onMounted(() => {
             :file-name="questionLoader.fileName.value"
             :questions="gameActions.getQuestions?.() ?? []"
             @open-file="questionLoader.open"
-            @prev-round="gameActions.prevRound"
-            @next-round="gameActions.nextRound"
-            @select-round="gameActions.selectRound"
+            @prev-round="prevRoundW"
+            @next-round="nextRoundW"
+            @select-round="selectRoundW"
             @play-screen="gameActions.playScreen"
             @home-screen="gameActions.homeScreen"
             @winner-screen="gameActions.winnerScreen"
@@ -136,6 +154,7 @@ onMounted(() => {
             :ping="wsManager.ping.value"
             :team-a-name="teamAName!"
             :team-b-name="teamBName!"
+            @reconnect="wsManager.reconnect"
             @buzz="operatorActions.onBuzz"
             @reset-buzzer="operatorActions.onResetBuzzer"
             @toggle-debug="gameActions.toggleDebug"
