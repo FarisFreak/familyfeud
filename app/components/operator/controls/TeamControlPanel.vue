@@ -56,51 +56,54 @@ const strikeIcons = computed(() =>
     <!-- Main Game Controls -->
     <template v-if="questionType === 'main_game'">
       <div class="grid grid-cols-4 gap-2 place-items-center">
-        <!-- Strike Indicators -->
-        <UIcon
-          v-for="(active, i) in strikeIcons"
-          :key="i"
-          name="i-lucide-x"
-          class="size-10"
-          :class="{ 'text-red-500': active }"
-        />
-
-        <!-- Strike Adjust -->
-        <div class="w-full h-full grid grid-cols-2 gap-2">
-          <UButton
-            @click="actions.onReduceStrike(team)"
-            size="xs"
-            variant="subtle"
-            icon="i-lucide-minus"
-            class="w-full h-full justify-center"
+        <template v-if="bankPoints > 0">
+          <!-- Strike Indicators -->
+          <UIcon
+            v-for="(active, i) in strikeIcons"
+            :key="i"
+            name="i-lucide-x"
+            class="size-10"
+            :class="{ 'text-red-500': active }"
           />
+
+          <!-- Strike Adjust -->
+          <div class="w-full h-full grid grid-cols-2 gap-2">
+            <UButton
+              @click="actions.onReduceStrike(team)"
+              size="xs"
+              variant="subtle"
+              icon="i-lucide-minus"
+              class="w-full h-full justify-center"
+            />
+            <UButton
+              @click="actions.onAddStrike(team, false, true)"
+              size="xs"
+              variant="subtle"
+              icon="i-lucide-plus"
+              class="w-full h-full justify-center"
+            />
+          </div>
+
+          <!-- Add Strike Button -->
           <UButton
-            @click="actions.onAddStrike(team, false, true)"
-            size="xs"
-            variant="subtle"
-            icon="i-lucide-plus"
-            class="w-full h-full justify-center"
+            @click="actions.onAddStrike(team)"
+            size="lg"
+            color="error"
+            class="col-span-3 w-full justify-center"
+            label="Get Strike"
+            :disabled="!canGetStrike"
           />
-        </div>
 
-        <!-- Add Strike Button -->
-        <UButton
-          @click="actions.onAddStrike(team)"
-          size="lg"
-          color="error"
-          class="col-span-3 w-full justify-center"
-          label="Get Strike"
-          :disabled="!canGetStrike"
-        />
-
-        <!-- Reset Strike -->
-        <UButton
-          @click="actions.onResetStrike(team)"
-          size="lg"
-          color="warning"
-          class="w-full justify-center"
-          label="Reset"
-        />
+          <!-- Reset Strike -->
+          <UButton
+            @click="actions.onResetStrike(team)"
+            size="lg"
+            color="warning"
+            class="w-full justify-center"
+            label="Reset"
+          />
+        </template>
+        <UButton v-else @click="actions.onAddStrike(team)" color="error" size="xl" class="col-span-4 w-full justify-center" label="Strike" :disabled="!canGetStrike" />
 
         <USeparator class="col-span-4" />
 

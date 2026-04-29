@@ -11,6 +11,7 @@ const props = defineProps<{
 }>()
 
 const strikeCount = computed(() => {
+  if (props.questionType === 'main_game' && (props.teamAStrikes === 0 && props.teamBStrikes === 0)) return 1; // Dummy
   if (props.activeTeam === 'A') {
     return props.isSwitchControl ? props.teamBStrikes : props.teamAStrikes
   }

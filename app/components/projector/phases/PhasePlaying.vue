@@ -73,6 +73,7 @@ const isMainGame = computed(() => props.state.currentQuestionType === 'main_game
           :question-owner="state.questionOwner"
           :opponent-strikes="state.teamBStrikes"
           :question-type="state.currentQuestionType!"
+          :bank-points="state.accumulatedPoints"
         />
         <TeamFooter
           team-id="B"
@@ -84,6 +85,7 @@ const isMainGame = computed(() => props.state.currentQuestionType === 'main_game
           :question-owner="state.questionOwner"
           :opponent-strikes="state.teamAStrikes"
           :question-type="state.currentQuestionType!"
+          :bank-points="state.accumulatedPoints"
         />
       </section>
     </div>

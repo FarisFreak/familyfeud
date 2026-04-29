@@ -81,6 +81,13 @@ watch(
     const strikeAIncreased = newVal.teamAStrikes > (oldVal.teamAStrikes ?? 0)
     const strikeBIncreased = newVal.teamBStrikes > (oldVal.teamBStrikes ?? 0)
 
+
+    const strikeDummy =
+      !strikeAIncreased && !strikeBIncreased &&
+      (newVal.buzzerLocked === oldVal.buzzerLocked) &&
+      (newVal.buzzerPressed !== oldVal.buzzerPressed) &&
+      newVal.accumulatedPoints === 0;
+
     if (strikeAIncreased || strikeBIncreased) {
       if (!newVal.muteStrike) {
         visual.playMistake()
@@ -95,6 +102,15 @@ watch(
           visual.resetIndicators()
         }
       }, 2500)
+    } else if (strikeDummy) {
+      if (!newVal.muteStrike) {
+        visual.playMistake()
+        playAudio(AUDIO.TRACKS.INCORRECT)
+
+        setTimeout(() => {
+          visual.resetIndicators()
+        }, 2500)
+      }
     }
   },
   { deep: true } // ✅ Penting: track nested property changes!

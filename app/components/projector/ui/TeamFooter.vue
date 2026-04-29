@@ -14,6 +14,7 @@ const props = defineProps<{
   questionOwner: 'A' | 'B' | null
   opponentStrikes: number
   questionType: 'main_game' | 'top_survey'
+  bankPoints: number
 }>()
 
 const { getMaxStrikeIndicators } = useStrikeLogic()
@@ -32,7 +33,7 @@ const maxIndicators = computed(() => {
   )
 })
 
-const showStrikeIndicators = computed(() => props.questionType === 'main_game')
+const showStrikeIndicators = computed(() => props.questionType === 'main_game' && props.bankPoints > 0)
 </script>
 
 <template>

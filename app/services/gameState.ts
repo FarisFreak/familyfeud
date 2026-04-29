@@ -261,79 +261,92 @@ export class GameStateManager {
     // Logic: MAIN GAME MODE (FIXED)
     // ─────────────────────────────────────────────
     else {
-      if (team === 'A' && this.state.teamAStrikes < 3) {
-        const newStrikes = this.state.teamAStrikes + 1;
-        const opponent: Team = 'B';
-        const opponentStrikes = this.state.teamBStrikes;
+      if (this.state.accumulatedPoints === 0) {
+        const newControl = determineControl(team);
 
-        if (newStrikes === 3) {
-          // ✅ FIX: Logic kontrol setelah strike 3x
-          let newControl: Team | null;
-
-          if (opponentStrikes === 0) {
-            // Normal steal attempt: pindah ke lawan
-            newControl = opponent;
-          } else {
-            // ✅ Steal mode, lawan juga sudah strike: kembali ke question owner
-            newControl = this.state.questionOwner;
-          }
-
-          this.state = {
-            ...this.state,
-            teamAStrikes: newStrikes,
-            buzzerPressed: newControl,
-            activeTeam: newControl,
-            playingTeam: newControl
-          };
-        } else if (opponentStrikes === 3 && newStrikes === 1) {
-          this.state = {
-            ...this.state,
-            teamAStrikes: newStrikes,
-            buzzerPressed: this.state.questionOwner,
-            activeTeam: this.state.questionOwner,
-            playingTeam: this.state.questionOwner
-          };
-        } else {
-          // Strike < 3: Hanya tambah angka, kontrol tidak berubah
-          this.state = { ...this.state, teamAStrikes: newStrikes };
+        this.state = {
+          ...this.state,
+          questionOwner: newControl,
+          buzzerPressed: newControl,
+          activeTeam: newControl,
+          playingTeam: newControl,
         }
       }
+      else {
+        if (team === 'A' && this.state.teamAStrikes < 3) {
+          const newStrikes = this.state.teamAStrikes + 1;
+          const opponent: Team = 'B';
+          const opponentStrikes = this.state.teamBStrikes;
 
-      if (team === 'B' && this.state.teamBStrikes < 3) {
-        const newStrikes = this.state.teamBStrikes + 1;
-        const opponent: Team = 'A';
-        const opponentStrikes = this.state.teamAStrikes;
+          if (newStrikes === 3) {
+            // ✅ FIX: Logic kontrol setelah strike 3x
+            let newControl: Team | null;
 
-        if (newStrikes === 3) {
-          // ✅ FIX: Logic kontrol setelah strike 3x
-          let newControl: Team | null;
+            if (opponentStrikes === 0) {
+              // Normal steal attempt: pindah ke lawan
+              newControl = opponent;
+            } else {
+              // ✅ Steal mode, lawan juga sudah strike: kembali ke question owner
+              newControl = this.state.questionOwner;
+            }
 
-          if (opponentStrikes === 0) {
-            // Normal steal attempt: pindah ke lawan
-            newControl = opponent;
+            this.state = {
+              ...this.state,
+              teamAStrikes: newStrikes,
+              buzzerPressed: newControl,
+              activeTeam: newControl,
+              playingTeam: newControl
+            };
+          } else if (opponentStrikes === 3 && newStrikes === 1) {
+            this.state = {
+              ...this.state,
+              teamAStrikes: newStrikes,
+              buzzerPressed: this.state.questionOwner,
+              activeTeam: this.state.questionOwner,
+              playingTeam: this.state.questionOwner
+            };
           } else {
-            // ✅ Steal mode, lawan juga sudah strike: kembali ke question owner
-            newControl = this.state.questionOwner;
+            // Strike < 3: Hanya tambah angka, kontrol tidak berubah
+            this.state = { ...this.state, teamAStrikes: newStrikes };
           }
+        }
 
-          this.state = {
-            ...this.state,
-            teamBStrikes: newStrikes,
-            buzzerPressed: newControl,
-            activeTeam: newControl,
-            playingTeam: newControl
-          };
-        } else if (opponentStrikes === 3 && newStrikes === 1) {
-          this.state = {
-            ...this.state,
-            teamBStrikes: newStrikes,
-            buzzerPressed: this.state.questionOwner,
-            activeTeam: this.state.questionOwner,
-            playingTeam: this.state.questionOwner
-          };
-        } else {
-          // Strike < 3: Hanya tambah angka, kontrol tidak berubah
-          this.state = { ...this.state, teamBStrikes: newStrikes };
+        if (team === 'B' && this.state.teamBStrikes < 3) {
+          const newStrikes = this.state.teamBStrikes + 1;
+          const opponent: Team = 'A';
+          const opponentStrikes = this.state.teamAStrikes;
+
+          if (newStrikes === 3) {
+            // ✅ FIX: Logic kontrol setelah strike 3x
+            let newControl: Team | null;
+
+            if (opponentStrikes === 0) {
+              // Normal steal attempt: pindah ke lawan
+              newControl = opponent;
+            } else {
+              // ✅ Steal mode, lawan juga sudah strike: kembali ke question owner
+              newControl = this.state.questionOwner;
+            }
+
+            this.state = {
+              ...this.state,
+              teamBStrikes: newStrikes,
+              buzzerPressed: newControl,
+              activeTeam: newControl,
+              playingTeam: newControl
+            };
+          } else if (opponentStrikes === 3 && newStrikes === 1) {
+            this.state = {
+              ...this.state,
+              teamBStrikes: newStrikes,
+              buzzerPressed: this.state.questionOwner,
+              activeTeam: this.state.questionOwner,
+              playingTeam: this.state.questionOwner
+            };
+          } else {
+            // Strike < 3: Hanya tambah angka, kontrol tidak berubah
+            this.state = { ...this.state, teamBStrikes: newStrikes };
+          }
         }
       }
     }
