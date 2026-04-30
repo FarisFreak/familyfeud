@@ -10,6 +10,32 @@ const props = defineProps<{
   showBigMistake: boolean
   showBigCorrect: boolean
 }>()
+
+const answer = computed(() => {
+  const answers = props.currentQuestion?.answers ?? []
+  if (answers.length === 0) return ''
+  const maxPoints = Math.max(...answers.map(a => a.points))
+  return answers.find(a => a.points === maxPoints)?.text
+})
+
+const showCorrectAnswer = ref(false)
+let answerTimeout: ReturnType<typeof setTimeout> | null = null
+
+watch(() => props.showBigCorrect, (isCorrect) => {
+  if (answerTimeout) clearTimeout(answerTimeout)
+
+  if (isCorrect) {
+    answerTimeout = setTimeout(() => {
+      showCorrectAnswer.value = true
+    }, 2000)
+  } else {
+    showCorrectAnswer.value = false
+  }
+})
+
+onUnmounted(() => {
+  if (answerTimeout) clearTimeout(answerTimeout)
+})
 </script>
 
 <template>
@@ -35,7 +61,10 @@ const props = defineProps<{
             <Icon name="i-lucide-x" class="w-[18cqw] h-[18cqw] object-contain drop-shadow-[0_0_20px_rgba(220,38,38,1)]" style="filter: brightness(0) saturate(100%) invert(29%) sepia(96%) saturate(1693%) hue-rotate(346deg) brightness(94%) contrast(97%);" />
           </div>
           <div v-else-if="showBigCorrect" key="correct" class="relative z-10 flex items-center justify-center w-full h-full">
-            <Icon name="i-lucide-check" class="w-[18cqw] h-[18cqw] object-contain drop-shadow-[0_0_20px_rgba(34,197,94,1)]" style="filter: brightness(0) saturate(100%) invert(62%) sepia(98%) saturate(377%) hue-rotate(82deg) brightness(97%) contrast(86%);" />
+            <Icon v-if="!showCorrectAnswer" name="i-lucide-check" class="w-[18cqw] h-[18cqw] object-contain drop-shadow-[0_0_20px_rgba(34,197,94,1)] animate-[fade-out_0.2s_ease-out_1.5s_forwards]" style="filter: brightness(0) saturate(100%) invert(62%) sepia(98%) saturate(377%) hue-rotate(82deg) brightness(97%) contrast(86%);" />
+            <span v-else class="font-oswald text-white text-[2.5cqw] font-bold uppercase tracking-wider text-center [text-shadow:2px_2px_4px_#000] animate-fade-in">
+              {{ answer }}
+            </span>
           </div>
           <div v-else key="score" class="relative z-10 flex items-center justify-center w-full h-full">
             <span class="font-bebas text-yellow-300 font-extrabold text-[12cqw] leading-none tracking-wider [text-shadow:3px_5px_10px_#000,0_0_30px_rgba(250,204,21,1)]">
