@@ -22,7 +22,7 @@ startConfetti()
 </script>
 
 <template>
-  <transition name="screen-fade" mode="out-in">
+  <transition name="screen-fade" mode="out-in" appear>
     <section class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#020617] overflow-hidden">
 
       <!-- Celebration Background -->

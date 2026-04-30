@@ -9,10 +9,13 @@ defineProps<{
 <template>
   <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden">
     <!-- Base ambient glow -->
-    <div
+    <!-- <div
       v-if="showBackground"
       class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] h-[90vh] bg-blue-700/30 rounded-full blur-[100px] transition-opacity duration-700"
       :class="(flashMistake || flashCorrect) ? 'opacity-0' : 'opacity-100'"
+    /> -->
+    <div class="absolute inset-0 opacity-[0.10]"
+      style="background: repeating-conic-gradient(from 0deg, #1e3a8a 0deg 12deg, #1e40af 12deg 24deg);"
     />
 
     <!-- Correct Flash -->
@@ -36,15 +39,20 @@ defineProps<{
     </div>
 
     <!-- Marquee bulbs overlay -->
-    <div
+    <!-- <div
       class="absolute inset-0 marquee-bulbs transition-opacity duration-500"
       :class="(flashMistake || flashCorrect) ? 'opacity-20' : 'opacity-40'"
+    /> -->
+    <div class="absolute inset-0 opacity-[0.06]"
+      style="background-image: radial-gradient(#ffffff22 1px, transparent 1px); background-size: 12px 12px;"
     />
 
     <!-- Vignette -->
-    <div
+    <!-- <div
       class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(2,6,23,0.95)_100%)] transition-opacity duration-500"
       :class="(flashMistake || flashCorrect) ? 'opacity-50' : 'opacity-100'"
-    />
+    /> -->
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/40" />
+
   </div>
 </template>

@@ -23,7 +23,7 @@ const isMainGame = computed(() => props.state.currentQuestionType === 'main_game
 </script>
 
 <template>
-  <div class="relative flex flex-col items-center h-screen w-screen overflow-hidden bg-[#020617]">
+  <div class="relative flex flex-col items-center h-screen w-screen overflow-hidden bg-[#0A0F2C]">
 
     <!-- Background Effects -->
     <FlashOverlay
