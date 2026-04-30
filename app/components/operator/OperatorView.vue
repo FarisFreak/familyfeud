@@ -1,17 +1,26 @@
 <script lang="ts" setup>
 import { computed, onMounted } from 'vue'
+import { useMagicKeys, whenever } from '@vueuse/core'
 
 // Sub-components
 import TeamControlPanel from './controls/TeamControlPanel.vue'
 import CenterControlPanel from './controls/CenterControlPanel.vue'
 import GameBoardPanel from './controls/GameBoardPanel.vue'
 import BuzzerPanel from './controls/BuzzerPanel.vue'
+import type Webamp from 'webamp'
 
 // ─────────────────────────────────────────────
 // INIT COMPOSABLES
 // ─────────────────────────────────────────────
 const gameSync = useGameSync()
 const { gameState, setMode, ...gameActions } = gameSync
+const webampRef = useTemplateRef('child')
+const { ctrl, shift, alt, m } = useMagicKeys()
+
+const isWebampReady = ref<boolean>(false)
+const toggleWebamp = ref<boolean>(false)
+
+let webamp: Webamp
 
 // Set mode untuk operator
 setMode('operator')
@@ -51,14 +60,51 @@ const teamBScore = createTeamBinding('teamBScore', 'B', gameActions.updateTeamSc
 // ─────────────────────────────────────────────
 // LIFECYCLE
 // ─────────────────────────────────────────────
-onMounted(() => {
+onMounted(async () => {
   gameActions.manualSync?.()
   wsManager.connect()
+
+  const { default: Webamp } = await import('webamp')
+
+  if (!Webamp.browserIsSupported()) {
+    alert("Webamp not supported")
+    return
+  }
+  webamp = new Webamp({
+    initialTracks: [
+      {
+        metaData: { artist: "AKW", title: "Title" },
+        url: "/title.mp3",
+      },
+      {
+        metaData: { artist: "AKW", title: "Entrance" },
+        url: "/entrance.mp3",
+      },
+    ],
+  })
+  await webamp.renderWhenReady(webampRef.value!)
+  webamp.onClose(() => toggleWebamp.value = false)
+  webamp.close();
+
+  isWebampReady.value = true;
+})
+
+watchEffect(() => {
+  if (alt?.value && m?.value && isWebampReady.value) {
+    toggleWebamp.value = !toggleWebamp.value
+
+    if (toggleWebamp.value)
+      webamp.reopen()
+    else
+      webamp.close()
+
+    console.log('SHORTCUT PRESSED', !toggleWebamp.value ? 'MINIMIZE_WINAMP' : 'OPEN_WINAMP')
+  }
 })
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-800">
+  <div ref="child" class="min-h-screen bg-gray-800">
     <UContainer>
       <div class="flex flex-col gap-5 py-5">
 

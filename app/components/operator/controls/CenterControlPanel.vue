@@ -120,10 +120,10 @@ const stopGuestAudio = () => {
         label="Sync"
       />
 
-      <USeparator class="col-span-5" />
+      <USeparator class="col-span-5" hidden/>
 
       <!-- Music Controls (Placeholder) -->
-      <div class="col-span-5 flex gap-5">
+      <div class="col-span-5 flex gap-5" hidden>
         <div class="flex-1 flex flex-col gap-2">
           <span class="text-xs text-center text-gray-300">Title Music</span>
           <div class="flex gap-2">

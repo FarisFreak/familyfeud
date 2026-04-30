@@ -21,7 +21,8 @@
     "jspdf": "^4.2.1",
     "nuxt": "^4.4.2",
     "sortablejs": "^1.15.7",
-    "tailwindcss": "^4.2.2"
+    "tailwindcss": "^4.2.2",
+    "webamp": "^2.2.0"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.15.2",
