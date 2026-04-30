@@ -28,7 +28,6 @@ const props = defineProps<{
 
     <UButton
       @click="onSwitchBuzz(activeTeam!)"
-      size="lg"
       color="info"
       class="w-full justify-center"
       label="Switch Buzzer"
@@ -38,7 +37,7 @@ const props = defineProps<{
     <UButton
       @click="onResetBuzzer"
       size="xl"
-      color="success"
+      color="error"
       class="w-full justify-center"
       label="Reset Buzzer"
     />

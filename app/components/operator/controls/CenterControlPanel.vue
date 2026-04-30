@@ -143,7 +143,7 @@ const stopGuestAudio = () => {
 
     <!-- Question Info Card -->
     <div class="flex flex-col gap-2 bg-gray-600 text-white p-4 rounded-lg">
-      <span class="font-bold text-2xl text-center">
+      <span class="font-bold text-xl text-center">
         {{ (props.gameState.currentQuestionId ?? '-') + " (" + (props.gameState.currentQuestionType ?? '-') + ")" }}
       </span>
       <USeparator />
@@ -154,7 +154,7 @@ const stopGuestAudio = () => {
           <span class="font-bold">{{ gameState.currentQuestionType === 'main_game' ? 'Bank' : '' }} Points</span>
           <span class="text-sm opacity-80">(x{{ gameState.currentMultiplier }})</span>
         </div>
-        <span class="font-bold text-5xl">{{ gameState.accumulatedPoints }}</span>
+        <span class="font-bold text-4xl">{{ gameState.accumulatedPoints }}</span>
       </div>
     </div>
   </div>

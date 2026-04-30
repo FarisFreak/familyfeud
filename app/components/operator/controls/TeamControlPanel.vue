@@ -48,8 +48,8 @@ const strikeIcons = computed(() =>
   <div class="flex flex-col gap-2 bg-gray-600 text-white p-4 rounded-lg">
     <!-- Team Info Inputs -->
     <div class="grid grid-cols-2 gap-2">
-      <UInput :model-value="name" @update:model-value="onUpdateName" size="xl" placeholder="Team Name" />
-      <UInputNumber :model-value="score" @update:model-value="onUpdateScore" size="xl" />
+      <UInput :model-value="name" @update:model-value="onUpdateName" placeholder="Team Name" />
+      <UInputNumber :model-value="score" @update:model-value="onUpdateScore" />
     </div>
     <USeparator />
 
@@ -87,7 +87,6 @@ const strikeIcons = computed(() =>
           <!-- Add Strike Button -->
           <UButton
             @click="actions.onAddStrike(team)"
-            size="lg"
             color="error"
             class="col-span-3 w-full justify-center"
             label="Get Strike"
@@ -97,20 +96,18 @@ const strikeIcons = computed(() =>
           <!-- Reset Strike -->
           <UButton
             @click="actions.onResetStrike(team)"
-            size="lg"
             color="warning"
             class="w-full justify-center"
             label="Reset"
           />
         </template>
-        <UButton v-else @click="actions.onAddStrike(team)" color="error" size="xl" class="col-span-4 w-full justify-center" label="Strike" :disabled="!canGetStrike" />
+        <UButton v-else @click="actions.onAddStrike(team)" color="error" class="col-span-4 w-full justify-center" label="Strike" :disabled="!canGetStrike" />
 
         <USeparator class="col-span-4" />
 
         <!-- Award Points -->
         <UButton
           @click="actions.onConfirmAward"
-          size="xl"
           color="success"
           class="col-span-4 w-full justify-center"
           label="Get Points"
