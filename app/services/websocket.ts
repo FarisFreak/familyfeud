@@ -3,6 +3,7 @@ import type { Team } from "~/types";
 export interface BuzzerMessage {
   type: 'buzzer' | 'reset' | 'pong' | 'status';
   team?: Team | undefined;
+  force?: boolean | undefined;
   timestamp?: number;
   connected?: boolean;
   ts?: number;
