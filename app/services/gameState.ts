@@ -501,6 +501,8 @@ export class GameStateManager {
     const question = this.questions.find(q => q.id === questionId);
     if (!question) return;
 
+    this.resetAnswers();
+
     this.state = {
       ...this.state,
       phase: 'playing',
