@@ -119,6 +119,27 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
       )
     },
 
+    onNextRound: () => {
+      executeAction(
+        () => actions.nextRound(),
+        { wsMessage: { type: 'reset' } }
+      )
+    },
+
+    onPrevRound: () => {
+      executeAction(
+        () => actions.prevRound(),
+        { wsMessage: { type: 'reset' } }
+      )
+    },
+
+    onSelectRound: (questionId: string) => {
+      executeAction(
+        () => actions.selectRound(questionId),
+        { wsMessage: { type: 'reset' } }
+      )
+    },
+
     // Expose all original game actions (type-safe spread)
     ...actions,
   }
