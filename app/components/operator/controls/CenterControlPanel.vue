@@ -108,7 +108,7 @@ const stopGuestAudio = () => {
         <UButton @click="onHomeScreen" size="xs" color="info" class="w-full justify-center" label="Home Screen" />
         <UButton @click="onWinnerScreen" size="xs" color="info" class="w-full justify-center" label="Winner Screen" />
         <div class="flex gap-2">
-          <UButton color="error" class="flex-1 justify-center" label="Reset Round" disabled/>
+          <UButton @click="onSelectRound(selectedQuestion!)" color="error" class="flex-1 justify-center" label="Reset Round"/>
           <UButton @click="onResetGame" color="error" class="flex-1 justify-center" label="Reset Game"/>
         </div>
       </div>
