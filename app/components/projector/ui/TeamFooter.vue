@@ -33,7 +33,7 @@ const maxIndicators = computed(() => {
   )
 })
 
-const showStrikeIndicators = computed(() => props.questionType === 'main_game' && props.bankPoints > 0)
+const showStrikeIndicators = computed(() => props.questionType === 'main_game')
 </script>
 
 <template>
@@ -45,12 +45,13 @@ const showStrikeIndicators = computed(() => props.questionType === 'main_game' &
     ]"
   >
     <!-- Strike Indicators (Main Game Only) -->
-    <div v-if="showStrikeIndicators" class="flex items-center justify-center gap-[0.5cqw] w-full mb-[0.2cqw]">
+    <div v-if="showStrikeIndicators" class="flex items-center justify-center gap-[0.5cqw] w-full mb-[0.2cqw] transition-opacity duration-150 ease-in-out" :class="[ props.bankPoints > 0 ? 'opacity-100' : 'opacity-0' ]">
       <StrikeIndicator
         v-for="n in maxIndicators"
         :key="n"
         :active="strikes >= n"
         size="md"
+        class="bg-red-500"
       />
     </div>
 
