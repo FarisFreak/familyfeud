@@ -58,7 +58,7 @@ export function useOperatorActions({ gameSync, wsManager }: UseOperatorActionsOp
 
     onSwitchBuzz: (team?: Team | null) => {
       executeAction(
-        () => actions.handleBuzz(team === 'A' ? 'B' : 'A', true),
+        () => actions.handleBuzz(team === 'A' ? 'B' : 'A', true, true),
         { wsMessage: { type: 'buzzer', team: team === 'A' ? 'B' : 'A', force: true } }
       )
     },

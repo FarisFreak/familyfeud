@@ -145,7 +145,7 @@ export class GameStateManager {
     this.notify();
   }
 
-  handleBuzz(team: Team, force: boolean = false) {
+  handleBuzz(team: Team, force: boolean = false, muteStrike: boolean = false) {
     if (this.state.buzzerLocked && !force) return;
 
     this.state = {
@@ -154,7 +154,8 @@ export class GameStateManager {
       buzzerLocked: true,
       activeTeam: team,
       playingTeam: team,
-      questionOwner: team
+      questionOwner: team,
+      muteStrike: muteStrike
     }
 
     this.notify();

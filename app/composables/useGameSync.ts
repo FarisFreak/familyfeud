@@ -193,8 +193,8 @@ export function useGameSync() {
       gameManager!.updateTeamScore(team, score),
 
     // Buzz & Answers
-    handleBuzz: (team: Team, force?: boolean) =>
-      gameManager!.handleBuzz(team, force),
+    handleBuzz: (team: Team, force?: boolean, muteStrike?: boolean) =>
+      gameManager!.handleBuzz(team, force, muteStrike),
     resetBuzzer: () => gameManager!.resetBuzzer(),
     revealAnswer: (answerId: string) => gameManager!.revealAnswer(answerId),
     toggleVisibilityQuestion: () => gameManager!.toggleVisibilityQuestion(),
