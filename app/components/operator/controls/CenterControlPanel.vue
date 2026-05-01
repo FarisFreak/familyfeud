@@ -22,9 +22,9 @@ const questionOptions = computed(() =>
   props.questions.map(q => ({ label: q.id, value: q.id }))
 )
 
-const selectedQuestion = computed({
-  get: () => props.gameState.currentQuestionId,
-  set: (val: string | null) => { if (val) props.onSelectRound(val) }
+const selectedQuestion = computed<string | undefined>({
+  get: () => props.gameState.currentQuestionId ?? undefined,
+  set: (val) => { if (val) props.onSelectRound(val) }
 })
 
 const canPrev = computed(() => props.gameState.currentQuestionIndex > 0)
@@ -81,7 +81,7 @@ const stopGuestAudio = () => {
 
       <UFieldGroup class="col-span-3">
         <USelect
-          v-model="selectedQuestion!"
+          v-model="selectedQuestion"
           :items="questionOptions"
           value-attribute="value"
           option-attribute="label"
