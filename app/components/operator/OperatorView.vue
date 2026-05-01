@@ -80,6 +80,10 @@ onMounted(async () => {
         metaData: { artist: "AKW", title: "Entrance" },
         url: "/entrance.mp3",
       },
+      {
+        metaData: { artist: "AKW", title: "Entrance 2" },
+        url: "/entrance-2.mp3",
+      },
     ],
   })
   await webamp.renderWhenReady(webampRef.value!)
@@ -104,7 +108,8 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div ref="child" class="min-h-screen bg-gray-800">
+  <div ref="child" hidden></div>
+  <div class="min-h-screen bg-gray-800">
     <UContainer>
       <div class="flex flex-col gap-5 py-5">
 
