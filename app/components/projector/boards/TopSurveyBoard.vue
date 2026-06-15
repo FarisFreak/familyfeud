@@ -18,6 +18,8 @@ const answer = computed(() => {
   return answers.find(a => a.points === maxPoints)?.text
 })
 
+const voidRound = computed(() => props.state.teamAStrikes >= 1 && props.state.teamBStrikes >= 1)
+
 const showCorrectAnswer = ref(false)
 let answerTimeout: ReturnType<typeof setTimeout> | null = null
 
@@ -25,6 +27,18 @@ watch(() => props.showBigCorrect, (isCorrect) => {
   if (answerTimeout) clearTimeout(answerTimeout)
 
   if (isCorrect) {
+    answerTimeout = setTimeout(() => {
+      showCorrectAnswer.value = true
+    }, 2000)
+  } else {
+    showCorrectAnswer.value = false
+  }
+})
+
+watch(() => props.showBigMistake, (isIncorrect) => {
+  if (answerTimeout) clearTimeout(answerTimeout)
+
+  if (isIncorrect && voidRound.value) {
     answerTimeout = setTimeout(() => {
       showCorrectAnswer.value = true
     }, 2000)
@@ -58,7 +72,10 @@ onUnmounted(() => {
 
         <transition name="mistake-splash" mode="out-in">
           <div v-if="showBigMistake" key="mistake" class="relative z-10 flex items-center justify-center w-full h-full">
-            <Icon name="i-lucide-x" class="w-[18cqw] h-[18cqw] object-contain drop-shadow-[0_0_20px_rgba(220,38,38,1)]" style="filter: brightness(0) saturate(100%) invert(29%) sepia(96%) saturate(1693%) hue-rotate(346deg) brightness(94%) contrast(97%);" />
+            <Icon v-if="!showCorrectAnswer" name="i-lucide-x" class="w-[18cqw] h-[18cqw] object-contain drop-shadow-[0_0_20px_rgba(220,38,38,1)]" :class="{ 'animate-[fade-out_0.2s_ease-out_1.5s_forwards]': showCorrectAnswer && voidRound }" style="filter: brightness(0) saturate(100%) invert(29%) sepia(96%) saturate(1693%) hue-rotate(346deg) brightness(94%) contrast(97%);" />
+            <span v-else class="font-oswald text-white text-[2.5cqw] font-bold uppercase tracking-wider text-center [text-shadow:2px_2px_4px_#000] animate-fade-in">
+              {{ answer }}
+            </span>
           </div>
           <div v-else-if="showBigCorrect" key="correct" class="relative z-10 flex items-center justify-center w-full h-full">
             <Icon v-if="!showCorrectAnswer" name="i-lucide-check" class="w-[18cqw] h-[18cqw] object-contain drop-shadow-[0_0_20px_rgba(34,197,94,1)] animate-[fade-out_0.2s_ease-out_1.5s_forwards]" style="filter: brightness(0) saturate(100%) invert(62%) sepia(98%) saturate(377%) hue-rotate(82deg) brightness(97%) contrast(86%);" />
