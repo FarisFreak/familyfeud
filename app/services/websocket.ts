@@ -16,7 +16,7 @@ class WebSocketService {
   private ws: WebSocket | null = null;
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
-  private reconnectDelay = 3000;
+  private reconnectDelay = 2000;
   private messageHandlers: MessageHandler[] = [];
   private pingHandlers: PingHandler[] = [];
   private url: string;
