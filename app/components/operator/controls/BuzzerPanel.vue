@@ -23,7 +23,7 @@ const props = defineProps<{
     <!-- Connection Status -->
     <div class="flex justify-between gap-2">
       <ConnectionBadge :status="wsStatus" @click="onReconnect" class="cursor-pointer" />
-      <PingIndicator :ping="ping" @click="onToggleDebug" class="cursor-pointer" />
+      <PingIndicator :ping="ping" @dblclick="onToggleDebug" class="cursor-pointer" />
     </div>
 
     <UButton
